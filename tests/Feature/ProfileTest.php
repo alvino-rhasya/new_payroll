@@ -31,8 +31,8 @@ class ProfileTest extends TestCase
         $this->actingAs($user);
 
         $component = Volt::test('profile.update-profile-information-form')
-            ->set('name', 'Test User')
-            ->set('email', 'test@example.com')
+            ->set('name', 'Alvino Rhasya')
+            ->set('email', 'alvinorhasya@gmail.com')
             ->call('updateProfileInformation');
 
         $component
@@ -41,8 +41,8 @@ class ProfileTest extends TestCase
 
         $user->refresh();
 
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
+        $this->assertSame('Alvino Rhasya', $user->name);
+        $this->assertSame('alvinorhasya@gmail.com', $user->email);
         $this->assertNull($user->email_verified_at);
     }
 
@@ -53,7 +53,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user);
 
         $component = Volt::test('profile.update-profile-information-form')
-            ->set('name', 'Test User')
+            ->set('name', 'Alvino Rhasya')
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 

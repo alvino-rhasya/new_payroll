@@ -4,6 +4,7 @@ namespace App\Livewire\Employee;
 
 use Livewire\Component;
 use App\Models\Employee;
+use Illuminate\Validation\Rule;
 
 class EmployeeManager extends Component
 {
@@ -12,6 +13,9 @@ class EmployeeManager extends Component
 
      // Penanda apakah sedang dalam mode edit
     public bool $isEditMode = false;
+
+    // Properti pencarian
+    public string $search = '';
 
     // Properti yang terhubung dengan input form (binding Livewire)
     public string $nik ='';
@@ -28,7 +32,7 @@ class EmployeeManager extends Component
         // NIK harus unik, tapi dikecualikan jika sedang edit data sendiri
 
         $this->validate([
-            'nik' => 'required|unique:employees,nik,' . $this->employee_id,
+            'nik' => ['required', Rule::unique('employees', 'nik')->ignore($this->employee_id)],
             'name' => 'required|min:3',
             'phone' => 'required',
             'position' => 'required|min:3',
@@ -100,8 +104,19 @@ class EmployeeManager extends Component
     // 4. READ
     public function render()
     {
+        $query = Employee::orderBy('id', 'desc');
+
+        // Filter pencarian berdasarkan nama atau NIK
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('name', 'like', '%' . $this->search . '%')
+                  ->orWhere('nik', 'like', '%' . $this->search . '%')
+                  ->orWhere('position', 'like', '%' . $this->search . '%');
+            });
+        }
+
         return view('livewire.employee.employee-manager', [
-            'employees' => Employee::orderBy('id', 'desc')->get(),
+            'employees' => $query->get(),
         ])->layout('layouts.app');
     }
 }
